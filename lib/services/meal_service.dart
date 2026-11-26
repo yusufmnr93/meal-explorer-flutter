@@ -83,4 +83,29 @@ class MealService {
     }
     return MealDetail.fromJson(meals[0]);
   }
+
+  // ===================== Tambahan UAS =====================
+
+  /// Mengambil daftar area/negara asal masakan dari endpoint list.php?a=list
+  Future<List<String>> getAreas() async {
+    final data =
+        await _get('list.php', 'Gagal memuat daftar area.', {'a': 'list'});
+    final dynamic raw = data['meals'];
+    if (raw is! List) return [];
+    return raw
+        .map((e) => ((e as Map)['strArea'] ?? '').toString())
+        .where((a) => a.isNotEmpty)
+        .toList();
+  }
+
+  /// Mengambil daftar meal berdasarkan area dari endpoint filter.php?a=
+  Future<List<MealSummary>> getMealsByArea(String area) async {
+    final data =
+        await _get('filter.php', 'Gagal memuat resep area.', {'a': area});
+    final dynamic raw = data['meals'];
+    if (raw is! List) return [];
+    return raw
+        .map((e) => MealSummary.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
 }
