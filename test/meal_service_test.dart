@@ -96,4 +96,44 @@ void main() {
       expect(service.getMealDetail('0'), throwsException);
     });
   });
+
+  group('UAS: area', () {
+    test('getAreas mengembalikan daftar nama area', () async {
+      final service = MealService(
+        client: MockClient((req) async {
+          expect(req.url.queryParameters['a'], 'list');
+          return _json({
+            'meals': [
+              {'strArea': 'American'},
+              {'strArea': 'Thai'},
+            ]
+          });
+        }),
+      );
+      expect(await service.getAreas(), ['American', 'Thai']);
+    });
+
+    test('getMealsByArea memakai parameter a dan memetakan hasil', () async {
+      final service = MealService(
+        client: MockClient((req) async {
+          expect(req.url.path, endsWith('/filter.php'));
+          expect(req.url.queryParameters['a'], 'Thai');
+          return _json({
+            'meals': [
+              {'idMeal': '1', 'strMeal': 'Pad Thai', 'strMealThumb': 'u'}
+            ]
+          });
+        }),
+      );
+      final meals = await service.getMealsByArea('Thai');
+      expect(meals.single.name, 'Pad Thai');
+    });
+
+    test('getMealsByArea mengembalikan list kosong bila meals null', () async {
+      final service = MealService(
+        client: MockClient((_) async => _json({'meals': null})),
+      );
+      expect(await service.getMealsByArea('X'), isEmpty);
+    });
+  });
 }
