@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'pages/home_page.dart';
+import 'pages/main_shell.dart';
+import 'services/favorites_store.dart';
+import 'services/notification_service.dart';
 
 /// Entry point aplikasi L'Essence Recipes.
 /// Menggunakan tema coklat-krem-hitam ala restoran premium dengan Material 3.
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Muat favorit yang tersimpan sebelum UI tampil
+  await FavoritesStore.instance.load();
+  // Inisialisasi notifikasi; kegagalan tidak boleh menghentikan aplikasi
+  try {
+    await NotificationService.instance.init();
+  } catch (_) {}
   runApp(const LessenceApp());
 }
 
@@ -71,7 +80,7 @@ class LessenceApp extends StatelessWidget {
           color: primaryColor,
         ),
       ),
-      home: const HomePage(),
+      home: const MainShell(),
     );
   }
 }
