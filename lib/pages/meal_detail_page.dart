@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../models/meal_detail.dart';
 import '../services/meal_service.dart';
 import '../widgets/meal_image.dart';
+import '../models/meal_summary.dart';
 import '../widgets/error_state.dart';
+import '../widgets/favorite_button.dart';
 
 /// Halaman detail resep: menampilkan gambar, kategori, asal,
 /// daftar bahan+takaran, dan instruksi memasak.
@@ -72,6 +74,16 @@ class _MealDetailPageState extends State<MealDetailPage> {
           pinned: true,
           backgroundColor: const Color(0xFF1C1C1C),
           iconTheme: const IconThemeData(color: Colors.white),
+          // Tombol favorit (fitur UAS)
+          actions: [
+            FavoriteButton(
+              meal: MealSummary(
+                id: meal.id,
+                name: meal.name,
+                thumb: meal.thumb,
+              ),
+            ),
+          ],
           flexibleSpace: FlexibleSpaceBar(
             background: Stack(
               fit: StackFit.expand,
